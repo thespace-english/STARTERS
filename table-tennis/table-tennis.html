@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Starters Speaking Trainer: Table Tennis</title>
+    <style>
+        :root { --primary: #6c5ce7; --bg: #f4f7f6; --accent: #fdcb6e; --success: #00b894; --personal: #55efc4; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        
+        .nav { display: flex; gap: 10px; margin-bottom: 20px; position: sticky; top: 0; z-index: 1000; }
+        .nav button { padding: 12px 24px; border: none; border-radius: 25px; cursor: pointer; background: white; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .nav button.active { background: var(--primary); color: white; }
+
+        .container { max-width: 1150px; width: 100%; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        img.scene { width: 100%; border-radius: 15px; border: 2px solid #eee; margin-bottom: 20px; }
+
+        /* Page 1 */
+        .gap-box { background: #fff9db; padding: 25px; border-radius: 12px; line-height: 2.2; font-size: 1.1rem; border-left: 6px solid var(--accent); }
+        .gap { border: none; border-bottom: 2px solid var(--primary); width: 115px; text-align: center; font-size: 1rem; background: transparent; outline: none; }
+        .gap.revealed { color: var(--success); font-weight: bold; }
+        
+        /* Page 2 (Objects) */
+        .obj-main { display: grid; grid-template-columns: 350px 1fr; gap: 20px; }
+        .sidebar { display: flex; flex-direction: column; gap: 15px; }
+        .instr-list { background: #fff3e0; padding: 15px; border-radius: 12px; border-left: 5px solid #ff9800; font-size: 0.85rem; line-height: 1.4; }
+        .obj-questions-list { background: #f1f2f6; padding: 15px; border-radius: 12px; font-size: 0.85rem; }
+        .obj-q-item { margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid #ddd; }
+        
+        .object-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #f8f9fa; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+        .obj-wrap { text-align: center; background: white; padding: 5px; border-radius: 8px; border: 1px solid #eee; cursor: grab; }
+        .obj-wrap img { width: 50px; height: 50px; object-fit: contain; pointer-events: none; }
+        .label { font-size: 10px; font-weight: bold; color: var(--primary); display: none; margin: 5px 0; }
+        
+        .drop-zone { position: relative; border-radius: 15px; overflow: hidden; line-height: 0; }
+        .dropped-item { position: absolute; width: 50px !important; height: 50px !important; z-index: 10; pointer-events: none; }
+
+        /* Page 3 */
+        .q-layout { display: flex; gap: 20px; }
+        .q-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+        .q-btn { width: 50px; height: 50px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; font-weight: bold; font-size: 1.1rem; }
+        .q-btn.scene-q { background: var(--accent); border-color: #f1c40f; }
+        .q-btn.personal-q { background: var(--personal); border-color: var(--success); }
+        
+        .q-display { background: #f0f2ff; padding: 25px; border-radius: 15px; min-height: 180px; border: 1px solid #d1d8ff; }
+        .q-header { color: var(--primary); font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; }
+        .ans-hint { display: none; margin-top: 15px; padding: 12px; background: #dff9fb; border-radius: 8px; border-left: 4px solid var(--primary); }
+
+        .btn-action { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn-reset { background: #ff7675 !important; }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <button onclick="showPage(0)" class="nav-btn active">1. Scene Description</button>
+    <button onclick="showPage(1)" class="nav-btn">2. Object Cards</button>
+    <button onclick="showPage(2)" class="nav-btn">3. Speaking Exam</button>
+</div>
+
+<div class="container">
+    
+    <div id="p0" class="page active">
+        <img src="scene pic 1.PNG" class="scene">
+        <div class="gap-box">
+            This is a playroom. The girl is wearing a <b>pink</b> <input type="text" class="gap" data-ans="T-shirt">. 
+            The boy is wearing a <input type="text" class="gap" data-ans="yellow"> T-shirt and blue <input type="text" class="gap" data-ans="shorts">. 
+            There is a <input type="text" class="gap" data-ans="small"> white dog jumping. 
+            A <b>big</b> <input type="text" class="gap" data-ans="giraffe"> is standing <b>in</b> the blue <input type="text" class="gap" data-ans="box">. 
+            There is a <input type="text" class="gap" data-ans="toy horse"> on the floor <b>next to</b> the cat. 
+            A <b>small</b> <input type="text" class="gap" data-ans="plane"> is on the floor, too.
+            I can see <input type="text" class="gap" data-ans="five"> flowers on the <input type="text" class="gap" data-ans="shelf">.
+            <br>
+            <button class="btn-action" onclick="revealNextGap()">Next Answer</button>
+            <button class="btn-action btn-reset" onclick="resetGaps()">Reset</button>
+        </div>
+    </div>
+
+    <div id="p1" class="page">
+        <div class="obj-main">
+            <div class="sidebar">
+                <div class="instr-list">
+                    <h4 style="margin:0 0 8px 0">Instructions:</h4>
+                    1. Put <b>the clock</b> under the table.<br>
+                    2. Put <b>the boat</b> on the window.<br>
+                    3. Put <b>the ruler</b> behind the boy.<br>
+                    4. Put <b>the camera</b> between the cat and the horse.<br>
+                    5. Put <b>the bananas</b> on the shelf.<br>
+                    6. Put <b>the eggs</b> next to the girl.<br>
+                    7. Put <b>the jacket</b> on the table.<br>
+                    8. Put <b>the mouse</b> under the box.
+                </div>
+                <div class="obj-questions-list">
+                    <h4 style="margin:0 0 8px 0">Questions:</h4>
+                    <div class="obj-q-item">Do you like bananas?</div>
+                    <div class="obj-q-item">What time do you go to bed?</div>
+                    <div class="obj-q-item">Can you take photos?</div>
+                    <div class="obj-q-item">What color is your jacket?</div>
+                    <div class="obj-q-item">Is the mouse big or small?</div>
+                    <div class="obj-q-item">Do you eat eggs for breakfast?</div>
+                    <div class="obj-q-item">Have you got a ruler in your bag?</div>
+                    <div class="obj-q-item">Can you see a boat in the sea?</div>
+                </div>
+            </div>
+            <div class="drag-area">
+                <div class="object-grid">
+                    <div class="obj-wrap" draggable="true" ondragstart="drag(event)" id="o1"><img src="T1 clock.PNG"><div class="label">CLOCK</div><button onclick="toggleLabel(this)">Name</button></div>
+                    <div class="obj-wrap" draggable="true" ondragstart="drag(event)" id="o2"><img src="T1 boat.PNG"><div class="label">BOAT</div><button onclick="toggleLabel(this)">Name</button></div>
+                    <div class="obj-wrap" draggable="true" ondragstart="drag(event)" id="o3"><img src="T1 camera.PNG"><div class="label">CAMERA</div><button onclick="toggleLabel(this)">Name</button></div>
+                    <div class="obj-wrap" draggable="true" ondragstart="drag(event)" id="o4"><img src="T1 banana.PNG"><div class="label">BANANAS</div><button onclick="toggleLabel(this)">Name</button></div>
+                    <div class="obj-wrap" draggable="true" ondragstart="drag(event)" id="o5"><img src="T1 eggs.PNG"><div class="label">EGGS</div><button onclick="toggleLabel(this)">Name</button></div>
+                    <div class="obj-wrap" draggable="true" ondragstart="drag(event)" id="o6"><img src="T1 jacket.PNG"><div class="label">JACKET</div><button onclick="toggleLabel(this)">Name</button></div>
+                    <div class="obj-wrap" draggable="true" ondragstart="drag(event)" id="o7"><img src="T1 mouse.PNG"><div class="label">MOUSE</div><button onclick="toggleLabel(this)">Name</button></div>
+                    <div class="obj-wrap" draggable="true" ondragstart="drag(event)" id="o8"><img src="T1 ruler.PNG"><div class="label">RULER</div><button onclick="toggleLabel(this)">Name</button></div>
+                </div>
+                <div class="drop-zone" id="dropTarget" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <img src="scene pic 1.PNG" style="width: 100%;">
+                </div>
+                <button class="btn-action btn-reset" onclick="resetObjects()">Clear Scene</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="p2" class="page">
+        <div class="q-layout">
+            <div style="flex: 1.2;"><img src="scene pic 1.PNG" class="scene"></div>
+            <div class="q-side">
+                <div style="margin-bottom:10px; font-size:12px;">🟡 Scene Questions | 🟢 Personal Questions</div>
+                <div class="q-nums" id="qBtns"></div>
+                <div id="qDisplay" class="q-display">
+                    <div id="qNumHeader" class="q-header">Question Details</div>
+                    <h3 id="qText" style="margin-top:0">Select a number</h3>
+                    <button id="ansBtn" class="btn-action" style="display:none; background:#555;" onclick="document.getElementById('aText').style.display='block'">Check Example Answer</button>
+                    <div id="aText" class="ans-hint"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showPage(n) {
+        document.querySelectorAll('.page').forEach((p, i) => p.classList.toggle('active', i === n));
+        document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === n));
+    }
+
+    // Page 1
+    let currentGapIndex = 0;
+    function revealNextGap() {
+        const gaps = document.querySelectorAll('.gap');
+        if (currentGapIndex < gaps.length) {
+            gaps[currentGapIndex].value = gaps[currentGapIndex].dataset.ans;
+            gaps[currentGapIndex].classList.add('revealed');
+            currentGapIndex++;
+        }
+    }
+    function resetGaps() {
+        document.querySelectorAll('.gap').forEach(g => { g.value = ''; g.classList.remove('revealed'); });
+        currentGapIndex = 0;
+    }
+
+    // Page 2
+    function toggleLabel(btn) {
+        const lbl = btn.previousElementSibling;
+        lbl.style.display = (lbl.style.display === 'block') ? 'none' : 'block';
+    }
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const original = document.getElementById(data);
+        const img = original.querySelector('img').cloneNode(true);
+        img.className = 'dropped-item';
+        
+        const rect = ev.target.getBoundingClientRect();
+        const x = ev.clientX - rect.left - 25;
+        const y = ev.clientY - rect.top - 25;
+        
+        img.style.left = x + 'px';
+        img.style.top = y + 'px';
+        
+        document.getElementById('dropTarget').appendChild(img);
+    }
+    function resetObjects() { document.querySelectorAll('.dropped-item').forEach(item => item.remove()); }
+
+    // Page 3
+    const qs = {
+        1: {q: "What's behind the window?", a: "There are two birds behind the window.", c: "scene-q"},
+        2: {q: "What colour is the table?", a: "The table is brown.", c: "scene-q"},
+        3: {q: "What colour is the boy's T-shirt?", a: "His T-shirt is yellow.", c: "scene-q"},
+        4: {q: "How many flowers are there?", a: "There are five purple flowers on the shelf.", c: "scene-q"},
+        5: {q: "What is the cat doing?", a: "The cat is sleeping on the floor.", c: "scene-q"},
+        6: {q: "Is the dog jumping or sitting?", a: "The white dog is jumping.", c: "scene-q"},
+        7: {q: "What is in the blue box?", a: "There is a big giraffe and a doll in the box.", c: "scene-q"},
+        8: {q: "What are the children playing?", a: "The children are playing table tennis.", c: "scene-q"},
+        9: {q: "How old are you?", a: "I am _______ years old.", c: "personal-q"},
+        10: {q: "What's your favourite animal?", a: "My favourite animal is a _______.", c: "personal-q"},
+        11: {q: "What do you eat for lunch?", a: "I eat _______ and _______ for lunch.", c: "personal-q"},
+        12: {q: "Where do you watch TV?", a: "I watch TV in the _______.", c: "personal-q"},
+        13: {q: "Who do you play with at school?", a: "I play with my friend _______ at school.", c: "personal-q"},
+        14: {q: "What clothes do you like wearing?", a: "I like wearing my _______ and _______.", c: "personal-q"}
+    };
+
+    const btnCont = document.getElementById('qBtns');
+    Object.keys(qs).forEach(i => {
+        const b = document.createElement('button');
+        b.className = `q-btn ${qs[i].c}`;
+        b.innerText = i;
+        b.onclick = () => {
+            document.getElementById('qNumHeader').innerText = "Question №" + i;
+            document.getElementById('qText').innerText = qs[i].q;
+            document.getElementById('aText').innerText = qs[i].a;
+            document.getElementById('aText').style.display = 'none';
+            document.getElementById('ansBtn').style.display = 'block';
+        };
+        btnCont.appendChild(b);
+    });
+</script>
+</body>
+</html>
