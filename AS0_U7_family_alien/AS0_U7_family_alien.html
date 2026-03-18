@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Family & Aliens Space Party</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f4f7; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { max-width: 850px; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        
+        /* Подгрузка локальной картинки */
+        .header-img { width: 100%; border-radius: 15px; margin-bottom: 20px; border: 3px solid #0288d1; }
+
+        .bank { display: flex; flex-wrap: wrap; gap: 10px; background: #fff9c4; padding: 15px; border-radius: 12px; margin-bottom: 20px; justify-content: center; border: 2px dashed #fbc02d; min-height: 50px; }
+        .word { background: #0288d1; color: white; padding: 10px 15px; border-radius: 8px; cursor: grab; font-weight: bold; user-select: none; transition: 0.2s; }
+        .word:active { cursor: grabbing; }
+
+        .dialogue-box { background: #f9f9f9; padding: 20px; border-radius: 12px; margin-bottom: 15px; line-height: 2.8; font-size: 1.15rem; border-left: 5px solid #0288d1; }
+        .drop-zone { display: inline-block; min-width: 160px; height: 35px; border-bottom: 3px solid #999; margin: 0 5px; background: #eee; border-radius: 5px; text-align: center; vertical-align: middle; color: #01579b; font-weight: bold; }
+        
+        .correct { background: #c8e6c9 !important; border-color: #4caf50 !important; color: #2e7d32; }
+        .wrong { background: #ffcdd2 !important; border-color: #e53935 !important; color: #c62828; }
+        
+        button { display: block; margin: 20px auto; padding: 15px 40px; background: #4caf50; color: white; border: none; border-radius: 50px; font-size: 1.2rem; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #388e3c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="Family & Aliens.png" class="header-img" alt="Family and Aliens Picture">
+
+    <div class="bank" id="bank">
+        <div class="word" draggable="true">These are</div>
+        <div class="word" draggable="true">This is my</div>
+        <div class="word" draggable="true">Nice to meet you</div>
+        <div class="word" draggable="true">How are you?</div>
+        <div class="word" draggable="true">How old are you?</div>
+        <div class="word" draggable="true">Her</div>
+        <div class="word" draggable="true">His</div>
+    </div>
+
+    <div class="dialogue-box">
+        <strong>Anya:</strong> Look! <span class="drop-zone" data-ans="These are"></span> my grandfather and grandmother.<br>
+        <strong>Alien:</strong> Hello! <span class="drop-zone" data-ans="Nice to meet you"></span>.<br>
+        <strong>Anya:</strong> And <span class="drop-zone" data-ans="This is my"></span> aunt. <span class="drop-zone" data-ans="Her"></span> name is Elena.
+    </div>
+
+    <div class="dialogue-box">
+        <strong>Alien 2:</strong> Hello, Dad! <span class="drop-zone" data-ans="How are you?"></span><br>
+        <strong>Dad:</strong> I am fine! Look, this is Ivan. <span class="drop-zone" data-ans="His"></span> dog is funny.<br>
+        <strong>Alien 2:</strong> Ivan, <span class="drop-zone" data-ans="How old are you?"></span>?<br>
+        <strong>Ivan:</strong> I am eight!
+    </div>
+
+    <button onclick="check()">Check My Answers</button>
+</div>
+
+<script>
+    let draggedWord = null;
+    const words = document.querySelectorAll('.word');
+    const zones = document.querySelectorAll('.drop-zone');
+
+    function speak(text) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'en-US';
+        window.speechSynthesis.speak(msg);
+    }
+
+    // Drag events
+    words.forEach(w => {
+        w.addEventListener('dragstart', (e) => {
+            draggedWord = w.textContent;
+            e.dataTransfer.setData('text/plain', w.textContent);
+        });
+    });
+
+    // Drop events
+    zones.forEach(z => {
+        z.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+
+        z.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const data = e.dataTransfer.getData('text/plain');
+            z.textContent = data;
+            z.classList.remove('correct', 'wrong');
+        });
+    });
+
+    function check() {
+        let allCorrect = true;
+        zones.forEach(z => {
+            if (z.textContent.trim() === z.dataset.ans) {
+                z.className = 'drop-zone correct';
+            } else {
+                z.className = 'drop-zone wrong';
+                allCorrect = false;
+            }
+        });
+
+        if (allCorrect) {
+            speak("Well done!");
+        } else {
+            speak("Oops!");
+        }
+    }
+</script>
+
+</body>
+</html>
